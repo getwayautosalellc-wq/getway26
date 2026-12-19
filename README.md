@@ -62,9 +62,10 @@
 
   #printArea { display: none; }
   @media print {
-    body * { visibility: hidden; }
-    #printArea, #printArea * { visibility: visible; }
-    #printArea { display: block !important; position: absolute; left: 0; top: 0; width: 100%; padding: 15px; background: #fff; }
+    body { background: #fff !important; }
+    header, .tabs, .container { display: none !important; }
+    #printArea { display: block !important; width: 100%; padding: 10px; background: #fff !important; color: #000 !important; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
   }
 </style>
 </head>
@@ -374,7 +375,7 @@ function prt(i) {
   var qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=" + encodeURIComponent(GOOGLE_MAPS_URL);
 
   document.getElementById('pArea').innerHTML =
-    '<div style="border:2px solid ' + themeColor + '; padding:20px; max-width:700px; margin:0 auto; font-family:Arial,sans-serif;">' +
+    '<div style="border:2px solid ' + themeColor + '; padding:20px; max-width:700px; margin:0 auto; font-family:Arial,sans-serif; background:#fff; color:#000;">' +
     logoHtml +
     '<h2 style="margin:0; color:' + themeColor + '; text-align:center;">GETWAY AUTO CAR SERVICE & TIRE LLC</h2>' +
     '<p style="text-align:center; margin:4px 0 12px; font-size:13px;">1541 Walcutt Rd, Columbus, OH 43228 | (614) 742-7037</p>' +
@@ -387,7 +388,10 @@ function prt(i) {
       '<div><p style="margin:0 0 5px;"><b>Customer Signature:</b></p><img src="' + r.s + '" style="border:1px solid #94a3b8; max-height:85px;"></div>' +
       '<div style="text-align:center;"><img src="' + qrUrl + '" style="width:95px; height:95px; border:1px solid #ccc; padding:3px;"><br><small style="font-size:10px; font-weight:bold;">⭐ Rate Us on Google</small></div>' +
     '</div></div>';
-  window.print();
+
+  setTimeout(function() {
+    window.print();
+  }, 250);
 }
 
 function mail(sb, mg) {
