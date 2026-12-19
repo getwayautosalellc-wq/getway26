@@ -37,7 +37,7 @@
   input, textarea, select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 0.96rem; background: #f8fafc; }
   input:focus, textarea:focus, select:focus { outline: none; border-color: var(--theme-color); background: #fff; }
 
-  .calc-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 11px 14px; border-radius: 8px; margin: 12px 0; font-size: 0.9rem; color: #1e3a8a; line-height: 1.5; }
+  .calc-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 12px 14px; border-radius: 8px; margin: 12px 0; font-size: 0.94rem; color: #1e3a8a; line-height: 1.65; }
   .policy { background: #fffbeb; border: 1px solid #fcd34d; padding: 12px 15px; border-radius: 8px; margin: 14px 0; font-size: 0.85rem; line-height: 1.55; color: #451a03; }
   .policy strong.p-title { display: block; margin-bottom: 5px; font-size: 0.9rem; color: #92400e; }
   .policy ul { margin: 0; padding-inline-start: 20px; }
@@ -141,7 +141,7 @@
     </div>
     <div class="row">
       <div class="col"><label id="lv2">Vehicle *</label><input type="text" id="ap_v"></div>
-      <div class="col"><label id="ls2">Subtotal Before Tax ($) *</label><input type="number" step="0.01" id="ap_s" oninput="c2()"></div>
+      <div class="col"><label id="ls2">Subtotal Before Tax ($) *</label><input type="text" inputmode="decimal" id="ap_s" placeholder="0.00" oninput="c2()" onkeyup="c2()" onchange="c2()"></div>
       <div class="col">
         <label id="lpay2">Payment Method</label>
         <select id="ap_pm" onchange="c2()">
@@ -183,8 +183,8 @@
       <div class="col"><label id="lpt3">Ordered Parts *</label><input type="text" id="dp_pt"></div>
     </div>
     <div class="row">
-      <div class="col"><label id="ls3">Parts Price Before Tax ($) *</label><input type="number" step="0.01" id="dp_s" oninput="c3(true)"></div>
-      <div class="col"><label id="lpd3">Deposit Paid (Min 50% w/ Tax) ($) *</label><input type="number" step="0.01" id="dp_pd" oninput="c3(false)"></div>
+      <div class="col"><label id="ls3">Parts Price Before Tax ($) *</label><input type="text" inputmode="decimal" id="dp_s" placeholder="0.00" oninput="c3(true)" onkeyup="c3(true)" onchange="c3(true)"></div>
+      <div class="col"><label id="lpd3">Deposit Paid (Min 50% w/ Tax) ($) *</label><input type="text" inputmode="decimal" id="dp_pd" placeholder="0.00" oninput="c3(false)" onkeyup="c3(false)" onchange="c3(false)"></div>
       <div class="col">
         <label id="lpay3">Payment Method *</label>
         <select id="dp_pm" onchange="c3(false)">
@@ -193,7 +193,7 @@
         </select>
       </div>
     </div>
-    <div class="calc-box" id="out3">Price + 8% Tax: $0.00 | Min 50% Deposit: $0.00 | Charged Today: $0.00 | Balance: $0.00</div>
+    <div class="calc-box" id="out3">Price + 8% Tax: $0.00 | Min 50% Deposit: $0.00 | Charged Today (w/ Fee): $0.00 | Balance: $0.00</div>
     <div class="policy">
       <strong class="p-title" id="ph3">Special Order & Deposit Terms:</strong>
       <ul id="pu3">
@@ -229,6 +229,13 @@
 <script>
 var GOOGLE_MAPS_URL = "https://www.google.com/maps/search/?api=1&query=Get+way+auto+car+service+and+tire+LLC+1541+Walcutt+Rd+Columbus+OH+43228";
 var pads = {}, ok = {1:false, 2:false, 3:false}, ar = false;
+
+function cleanNum(val) {
+  if (!val) return 0;
+  var s = String(val).replace(/[٠-٩]/g, function(d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); });
+  s = s.replace(/[^0-9.]/g, '');
+  return parseFloat(s) || 0;
+}
 
 function initP(n) {
   var c = document.getElementById('pad' + n), x = c.getContext('2d'), d = false;
@@ -344,15 +351,34 @@ function setLang(l) {
 }
 
 function c2() {
-  var s = parseFloat(document.getElementById('ap_s').value) || 0, t = s * 0.08, wt = s + t, f = document.getElementById('ap_pm').value === 'Cash' ? 0 : wt * 0.04, g = wt + f;
-  document.getElementById('out2').innerText = 'Subtotal: $' + s.toFixed(2) + ' | Tax (8%): $' + t.toFixed(2) + ' | Total w/ Tax: $' + wt.toFixed(2) + ' | Fee (4%): $' + f.toFixed(2) + ' | Final Total: $' + g.toFixed(2);
+  var s = cleanNum(document.getElementById('ap_s').value);
+  var t = s * 0.08;
+  var wt = s + t;
+  var isCash = document.getElementById('ap_pm').value === 'Cash';
+  var f = isCash ? 0 : wt * 0.04;
+  var g = wt + f;
+  document.getElementById('out2').innerHTML =
+    'Subtotal: <b>$' + s.toFixed(2) + '</b> | Tax (8%): <b>$' + t.toFixed(2) +
+    '</b> | Total w/ Tax: <b>$' + wt.toFixed(2) + '</b> | Fee (4%): <b>$' + f.toFixed(2) +
+    '</b> | Final Total: <b>$' + g.toFixed(2) + '</b>';
 }
 
 function c3(af) {
-  var s = parseFloat(document.getElementById('dp_s').value) || 0, wt = s * 1.08, m = wt * 0.5, pe = document.getElementById('dp_pd');
-  if (af && s > 0) pe.value = m.toFixed(2);
-  var pd = parseFloat(pe.value) || 0, f = document.getElementById('dp_pm').value === 'Cash' ? 0 : pd * 0.04, ch = pd + f, b = Math.max(0, wt - pd);
-  document.getElementById('out3').innerText = 'Price + 8% Tax: $' + wt.toFixed(2) + ' | Min 50% Deposit: $' + m.toFixed(2) + ' | Charged Today: $' + ch.toFixed(2) + ' | Balance: $' + b.toFixed(2);
+  var s = cleanNum(document.getElementById('dp_s').value);
+  var wt = s * 1.08;
+  var m = wt * 0.5;
+  var pe = document.getElementById('dp_pd');
+  if (af) {
+    pe.value = s > 0 ? m.toFixed(2) : '';
+  }
+  var pd = cleanNum(pe.value);
+  var isCash = document.getElementById('dp_pm').value === 'Cash';
+  var f = isCash ? 0 : pd * 0.04;
+  var ch = pd + f;
+  var b = Math.max(0, wt - pd);
+  document.getElementById('out3').innerHTML =
+    'Price + 8% Tax: <b>$' + wt.toFixed(2) + '</b> | Min 50% Deposit: <b>$' + m.toFixed(2) +
+    '</b> | Charged Today (w/ Fee): <b>$' + ch.toFixed(2) + '</b> | Balance: <b>$' + b.toFixed(2) + '</b>';
 }
 
 function getR() { try { return JSON.parse(localStorage.getItem('gw_rec_v7') || '[]'); } catch(e) { return []; } }
@@ -413,7 +439,7 @@ function sub1() {
 }
 
 function sub2() {
-  var n = document.getElementById('ap_n').value.trim(), e = document.getElementById('ap_e').value.trim(), v = document.getElementById('ap_v').value.trim(), s = parseFloat(document.getElementById('ap_s').value) || 0;
+  var n = document.getElementById('ap_n').value.trim(), e = document.getElementById('ap_e').value.trim(), v = document.getElementById('ap_v').value.trim(), s = cleanNum(document.getElementById('ap_s').value);
   if (!n || !e || !v || s <= 0) return alert('Fill all (*) fields');
   if (!document.getElementById('ap_c').checked) return alert('Check authorization box');
   if (!ok[2]) return alert('Please sign');
@@ -423,7 +449,7 @@ function sub2() {
 }
 
 function sub3() {
-  var n = document.getElementById('dp_n').value.trim(), p = document.getElementById('dp_p').value.trim(), v = document.getElementById('dp_v').value.trim(), vin = document.getElementById('dp_vin').value.trim(), pt = document.getElementById('dp_pt').value.trim(), s = parseFloat(document.getElementById('dp_s').value) || 0, pd = parseFloat(document.getElementById('dp_pd').value) || 0;
+  var n = document.getElementById('dp_n').value.trim(), p = document.getElementById('dp_p').value.trim(), v = document.getElementById('dp_v').value.trim(), vin = document.getElementById('dp_vin').value.trim(), pt = document.getElementById('dp_pt').value.trim(), s = cleanNum(document.getElementById('dp_s').value), pd = cleanNum(document.getElementById('dp_pd').value);
   if (!n || !p || !v || !vin || !pt || s <= 0) return alert('Fill all (*) fields');
   if (pd < (s * 1.08 * 0.5) - 0.01) return alert('Min 50% deposit required');
   if (!document.getElementById('dp_c').checked) return alert('Check agreement box');
