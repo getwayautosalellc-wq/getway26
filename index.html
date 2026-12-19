@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GETWAY AUTO CAR SERVICE & TIRE LLC</title>
+<style>
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, Arial, sans-serif; }
+  body { margin: 0; padding: 0; background: #f1f5f9; color: #0f172a; }
+  header { background: #1f4e78; color: #fff; padding: 16px; text-align: center; }
+  header h1 { margin: 0 0 4px 0; font-size: 1.3rem; }
+  header p { margin: 0 0 10px 0; font-size: 0.85rem; }
+  .lang-btn { background: #fff; color: #1f4e78; border: none; padding: 7px 16px; border-radius: 20px; font-weight: bold; cursor: pointer; margin: 0 4px; font-size: 0.9rem; }
+  .tabs { display: flex; max-width: 850px; margin: 15px auto 0; padding: 0 10px; gap: 5px; }
+  .tab-btn { flex: 1; padding: 12px 6px; border: none; border-radius: 8px 8px 0 0; background: #cbd5e1; color: #1f4e78; font-weight: bold; cursor: pointer; font-size: 0.88rem; }
+  .tab-btn.active { background: #fff; }
+  .container { max-width: 850px; margin: 0 auto 30px; padding: 0 10px; }
+  .card { background: #fff; padding: 18px; border-radius: 0 0 10px 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); display: none; }
+  .card.active { display: block; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+  .col { flex: 1; min-width: 210px; }
+  label { display: block; font-weight: bold; margin-bottom: 4px; font-size: 0.88rem; }
+  input, textarea, select { width: 100%; padding: 10px; border: 1px solid #94a3b8; border-radius: 6px; font-size: 1rem; background: #fff; }
+  .calc-box { background: #eff6ff; border: 1px solid #93c5fd; padding: 10px 12px; border-radius: 6px; margin-bottom: 12px; font-size: 0.9rem; color: #1e3a8a; line-height: 1.5; }
+  .policy { background: #fffbeb; border: 1px solid #f59e0b; padding: 12px; border-radius: 6px; margin: 14px 0; font-size: 0.85rem; line-height: 1.5; }
+  .policy ul { margin: 5px 0; padding-inline-start: 20px; }
+  .chk { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-weight: bold; color: #92400e; }
+  .chk input { width: 22px; height: 22px; flex-shrink: 0; }
+  .sig-wrap { border: 2px solid #1f4e78; border-radius: 6px; background: #fff; margin-top: 5px; overflow: hidden; }
+  canvas { width: 100%; height: 160px; display: block; touch-action: none; -ms-touch-action: none; background: #ffffff; cursor: crosshair; }
+  .sig-bar { background: #e2e8f0; padding: 6px 10px; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: #475569; }
+  .btn-clr { background: #475569; color: #fff; border: none; padding: 6px 14px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+  .btn-main { width: 100%; padding: 15px; background: #1f4e78; color: #fff; border: none; border-radius: 6px; font-size: 1.05rem; font-weight: bold; cursor: pointer; margin-top: 12px; }
+  .btn-green { background: #00a86b; }
+  .btn-orange { background: #d97706; }
+  .log-box { background: #fff; padding: 16px; border-radius: 10px; margin-top: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .log-item { border: 1px solid #cbd5e1; border-inline-start: 4px solid #1f4e78; padding: 10px; border-radius: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.88rem; }
+  .btn-sm { padding: 7px 12px; border: none; border-radius: 4px; color: #fff; font-weight: bold; cursor: pointer; }
+  #printArea { display: none; }
+  @media print {
+    body * { visibility: hidden; }
+    #printArea, #printArea * { visibility: visible; }
+    #printArea { display: block !important; position: absolute; left: 0; top: 0; width: 100%; padding: 15px; background: #fff; }
+  }
+</style>
+</head>
+<body dir="ltr">
+
+<header>
+  <h1>GETWAY AUTO CAR SERVICE & TIRE LLC</h1>
+  <p>1541 Walcutt Rd, Columbus, OH 43228 | (614) 742-7037</p>
+  <div>
+    <button type="button" class="lang-btn" onclick="setLanguage('en')">English</button>
+    <button type="button" class="lang-btn" onclick="setLanguage('ar')">العربية</button>
+  </div>
+</header>
+
+<div class="tabs">
+  <button type="button" class="tab-btn active" id="t1" onclick="switchTab(1)">1. Check-In</button>
+  <button type="button" class="tab-btn" id="t2" onclick="switchTab(2)">2. Repair Approval</button>
+  <button type="button" class="tab-btn" id="t3" onclick="switchTab(3)">3. Parts Deposit (50%)</button>
+</div>
+
+<div class="container">
+  <!-- TAB 1 -->
+  <div id="tab1" class="card active">
+    <h3 id="h1">Customer & Vehicle Check-In</h3>
+    <div class="row">
+      <div class="col"><label id="l_name1">Customer Name *</label><input type="text" id="ci_name"></div>
+      <div class="col"><label id="l_phone1">Phone Number *</label><input type="tel" id="ci_phone"></div>
+    </div>
+    <div class="row">
+      <div class="col"><label id="l_veh1">Vehicle (Year, Make, Model) *</label><input type="text" id="ci_veh"></div>
+      <div class="col"><label id="l_vin1">VIN (17 Characters)</label><input type="text" id="ci_vin" maxlength="17"></div>
+    </div>
+    <div class="row">
+      <div class="col"><label id="l_ins1">Insurance & Claim #</label><input type="text" id="ci_ins"></div>
+      <div class="col"><label id="l_mile1">Mileage / Plate #</label><input type="text" id="ci_mile"></div>
+    </div>
+    <div class="row">
+      <div class="col"><label id="l_note1">Problem Description / Condition *</label><textarea id="ci_note" rows="2"></textarea></div>
+    </div>
+    <div class="policy">
+      <strong id="p_hdr1">Shop Policies (Ohio Law):</strong>
+      <ul id="p_ul1">
+        <li>Diagnostic / Teardown Fee: <strong>$150.00/hr</strong> + 8% Tax (credited if repair is approved).</li>
+        <li>Payment: <strong>Cash = $0 fee</strong>. A <strong>4% fee</strong> applies to ALL non-cash payments (Cards, Zelle, Checks).</li>
+        <li>Storage / Parking Fee: <strong>$60.00/day</strong> after <strong>1 business day (24 hrs)</strong> from completion notice.</li>
+        <li>Warranty: <strong>30-day</strong> labor warranty.</li>
+      </ul>
+      <div class="chk"><input type="checkbox" id="ci_chk"> <span id="c_txt1">I agree to all Shop Policies above.</span></div>
+    </div>
+    <label id="s_lbl1">Customer Signature (Sign with finger/pen below) *</label>
+    <div class="sig-wrap">
+      <canvas id="c1"></canvas>
+      <div class="sig-bar">
+        <span id="sig_st1">Sign inside box</span>
+        <button type="button" class="btn-clr" onclick="clearSig(1)">Clear / مسح</button>
+      </div>
+    </div>
+    <button type="button" class="btn-main" id="b_sub1" onclick="submitForm1()">Submit Check-In & Print</button>
+  </div>
+
+  <!-- TAB 2 -->
+  <div id="tab2" class="card">
+    <h3 id="h2">Repair Estimate Authorization</h3>
+    <div class="row">
+      <div class="col"><label id="l_name2">Customer Name *</label><input type="text" id="ap_name"></div>
+      <div class="col"><label id="l_est2">Estimate / Invoice # *</label><input type="text" id="ap_est"></div>
+    </div>
+    <div class="row">
+      <div class="col"><label id="l_veh2">Vehicle *</label><input type="text" id="ap_veh"></div>
+      <div class="col"><label id="l_sub2">Subtotal Before Tax ($) *</label><input type="number" step="0.01" id="ap_sub" oninput="calcApprovalTax()"></div>
+      <div class="col">
+        <label id="l_pay2">Payment Method</label>
+        <select id="ap_method" onchange="calcApprovalTax()">
+          <option value="Cash ($0 Fee)">Cash ($0 Fee)</option>
+          <option value="Card / Zelle / Check (+4% Fee)">Card / Zelle / Check (+4% Fee)</option>
+        </select>
+      </div>
+    </div>
+    <div class="calc-box" id="ap_calc_box">Subtotal: $0.00 | Ohio Tax (8%): $0.00 | Total w/ Tax: $0.00 | Fee (4%): $0.00 | Final Total: $0.00</div>
+
+    <div class="policy">
+      <strong id="p_hdr2">Repair Authorization Terms:</strong>
+      <ul id="p_ul2">
+        <li>I authorize GETWAY AUTO CAR SERVICE to perform repairs & test drives (10% variance rule).</li>
+        <li>20% restocking fee on canceled special-order parts. <strong>Cash = $0 fee; 4% fee</strong> on all non-cash payments.</li>
+        <li>Storage Fee: <strong>$60.00/day</strong> after <strong>1 business day</strong>. Labor Warranty: <strong>30 days</strong>.</li>
+      </ul>
+      <div class="chk"><input type="checkbox" id="ap_chk"> <span id="c_txt2">I authorize the repairs and agree to these terms.</span></div>
+    </div>
+    <label id="s_lbl2">Customer Signature (Sign with finger/pen below) *</label>
+    <div class="sig-wrap">
+      <canvas id="c2"></canvas>
+      <div class="sig-bar">
+        <span id="sig_st2">Sign inside box</span>
+        <button type="button" class="btn-clr" onclick="clearSig(2)">Clear / مسح</button>
+      </div>
+    </div>
+    <button type="button" class="btn-main btn-green" id="b_sub2" onclick="submitForm2()">Approve Repair & Print</button>
+  </div>
+
+  <!-- TAB 3 -->
+  <div id="tab3" class="card">
+    <h3 id="h3">Parts Order & 50% Deposit (Vehicle Not Left)</h3>
+    <div class="row">
+      <div class="col"><label id="l_name3">Customer Name *</label><input type="text" id="dp_name"></div>
+      <div class="col"><label id="l_phone3">Phone Number *</label><input type="tel" id="dp_phone"></div>
+    </div>
+    <div class="row">
+      <div class="col"><label id="l_veh3">Vehicle *</label><input type="text" id="dp_veh"></div>
+      <div class="col"><label id="l_vin3">VIN (17 Characters) *</label><input type="text" id="dp_vin" maxlength="17"></div>
+    </div>
+    <div class="row">
+      <div class="col"><label id="l_parts3">Ordered Parts *</label><input type="text" id="dp_parts"></div>
+    </div>
+    <div class="row">
+      <div class="col"><label id="l_sub3">Parts Price Before Tax ($) *</label><input type="number" step="0.01" id="dp_sub" oninput="updateCalc(true)"></div>
