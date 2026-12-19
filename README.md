@@ -37,7 +37,7 @@
   input, textarea, select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 0.96rem; background: #f8fafc; }
   input:focus, textarea:focus, select:focus { outline: none; border-color: var(--theme-color); background: #fff; }
 
-  .calc-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 12px 14px; border-radius: 8px; margin: 12px 0; font-size: 0.94rem; color: #1e3a8a; line-height: 1.65; }
+  .calc-box { background: #eff6ff; border: 2px solid #93c5fd; padding: 12px 14px; border-radius: 8px; margin: 12px 0; font-size: 0.96rem; color: #1e3a8a; line-height: 1.65; }
   .policy { background: #fffbeb; border: 1px solid #fcd34d; padding: 12px 15px; border-radius: 8px; margin: 14px 0; font-size: 0.85rem; line-height: 1.55; color: #451a03; }
   .policy strong.p-title { display: block; margin-bottom: 5px; font-size: 0.9rem; color: #92400e; }
   .policy ul { margin: 0; padding-inline-start: 20px; }
@@ -141,16 +141,16 @@
     </div>
     <div class="row">
       <div class="col"><label id="lv2">Vehicle *</label><input type="text" id="ap_v"></div>
-      <div class="col"><label id="ls2">Subtotal Before Tax ($) *</label><input type="text" inputmode="decimal" id="ap_s" placeholder="0.00" oninput="c2()" onkeyup="c2()" onchange="c2()"></div>
+      <div class="col"><label id="ls2">Subtotal Before Tax ($) *</label><input type="text" inputmode="decimal" id="ap_s" placeholder="0.00"></div>
       <div class="col">
         <label id="lpay2">Payment Method</label>
-        <select id="ap_pm" onchange="c2()">
+        <select id="ap_pm">
           <option value="Cash">Cash ($0 Fee)</option>
           <option value="Card">Card / Zelle / Check (+4% Fee)</option>
         </select>
       </div>
     </div>
-    <div class="calc-box" id="out2">Subtotal: $0.00 | Tax (8%): $0.00 | Total w/ Tax: $0.00 | Fee (4%): $0.00 | Final Total: $0.00</div>
+    <div class="calc-box" id="out2">Subtotal: <b>$0.00</b> | Tax (8%): <b>$0.00</b> | Total w/ Tax: <b>$0.00</b> | Fee (4%): <b>$0.00</b> | Final Total: <b>$0.00</b></div>
     <div class="policy">
       <strong class="p-title" id="ph2">Authorization Terms:</strong>
       <ul id="pu2">
@@ -183,17 +183,17 @@
       <div class="col"><label id="lpt3">Ordered Parts *</label><input type="text" id="dp_pt"></div>
     </div>
     <div class="row">
-      <div class="col"><label id="ls3">Parts Price Before Tax ($) *</label><input type="text" inputmode="decimal" id="dp_s" placeholder="0.00" oninput="c3(true)" onkeyup="c3(true)" onchange="c3(true)"></div>
-      <div class="col"><label id="lpd3">Deposit Paid (Min 50% w/ Tax) ($) *</label><input type="text" inputmode="decimal" id="dp_pd" placeholder="0.00" oninput="c3(false)" onkeyup="c3(false)" onchange="c3(false)"></div>
+      <div class="col"><label id="ls3">Parts Price Before Tax ($) *</label><input type="text" inputmode="decimal" id="dp_s" placeholder="0.00"></div>
+      <div class="col"><label id="lpd3">Deposit Paid (Min 50% w/ Tax) ($) *</label><input type="text" inputmode="decimal" id="dp_pd" placeholder="0.00"></div>
       <div class="col">
         <label id="lpay3">Payment Method *</label>
-        <select id="dp_pm" onchange="c3(false)">
+        <select id="dp_pm">
           <option value="Cash">Cash ($0 Fee)</option>
           <option value="Card">Card / Zelle / Check (+4% Fee)</option>
         </select>
       </div>
     </div>
-    <div class="calc-box" id="out3">Price + 8% Tax: $0.00 | Min 50% Deposit: $0.00 | Charged Today (w/ Fee): $0.00 | Balance: $0.00</div>
+    <div class="calc-box" id="out3">Price + 8% Tax: <b>$0.00</b> | Min 50% Deposit: <b>$0.00</b> | Charged Today: <b>$0.00</b> | Balance: <b>$0.00</b></div>
     <div class="policy">
       <strong class="p-title" id="ph3">Special Order & Deposit Terms:</strong>
       <ul id="pu3">
@@ -232,7 +232,9 @@ var pads = {}, ok = {1:false, 2:false, 3:false}, ar = false;
 
 function cleanNum(val) {
   if (!val) return 0;
-  var s = String(val).replace(/[٠-٩]/g, function(d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); });
+  var s = String(val);
+  var map = {'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9','۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9'};
+  s = s.replace(/[٠-٩۰-۹]/g, function(m) { return map[m]; });
   s = s.replace(/[^0-9.]/g, '');
   return parseFloat(s) || 0;
 }
@@ -350,36 +352,43 @@ function setLang(l) {
   document.getElementById('ltitle').innerText = ar ? 'سجل المحل والتواقيع المحفوظة' : 'Saved Shop Records';
 }
 
-function c2() {
-  var s = cleanNum(document.getElementById('ap_s').value);
-  var t = s * 0.08;
-  var wt = s + t;
-  var isCash = document.getElementById('ap_pm').value === 'Cash';
-  var f = isCash ? 0 : wt * 0.04;
-  var g = wt + f;
+function calcAll() {
+  // Tab 2 Repair Approval
+  var s2 = cleanNum(document.getElementById('ap_s').value);
+  var t2 = s2 * 0.08;
+  var wt2 = s2 + t2;
+  var isCash2 = document.getElementById('ap_pm').value === 'Cash';
+  var f2 = isCash2 ? 0 : wt2 * 0.04;
+  var g2 = wt2 + f2;
   document.getElementById('out2').innerHTML =
-    'Subtotal: <b>$' + s.toFixed(2) + '</b> | Tax (8%): <b>$' + t.toFixed(2) +
-    '</b> | Total w/ Tax: <b>$' + wt.toFixed(2) + '</b> | Fee (4%): <b>$' + f.toFixed(2) +
-    '</b> | Final Total: <b>$' + g.toFixed(2) + '</b>';
+    'Subtotal: <b>$' + s2.toFixed(2) + '</b> | Tax (8%): <b>$' + t2.toFixed(2) +
+    '</b> | Total w/ Tax: <b>$' + wt2.toFixed(2) + '</b> | Fee (4%): <b>$' + f2.toFixed(2) +
+    '</b> | Final Total: <b>$' + g2.toFixed(2) + '</b>';
+
+  // Tab 3 Parts Deposit
+  var s3 = cleanNum(document.getElementById('dp_s').value);
+  var wt3 = s3 * 1.08;
+  var m3 = wt3 * 0.5;
+  var pd3 = cleanNum(document.getElementById('dp_pd').value);
+  var isCash3 = document.getElementById('dp_pm').value === 'Cash';
+  var f3 = isCash3 ? 0 : pd3 * 0.04;
+  var ch3 = pd3 + f3;
+  var b3 = Math.max(0, wt3 - pd3);
+  document.getElementById('out3').innerHTML =
+    'Price + 8% Tax: <b>$' + wt3.toFixed(2) + '</b> | Min 50% Deposit: <b>$' + m3.toFixed(2) +
+    '</b> | Charged Today (w/ Fee): <b>$' + ch3.toFixed(2) + '</b> | Balance: <b>$' + b3.toFixed(2) + '</b>';
 }
 
-function c3(af) {
-  var s = cleanNum(document.getElementById('dp_s').value);
-  var wt = s * 1.08;
-  var m = wt * 0.5;
-  var pe = document.getElementById('dp_pd');
-  if (af) {
-    pe.value = s > 0 ? m.toFixed(2) : '';
-  }
-  var pd = cleanNum(pe.value);
-  var isCash = document.getElementById('dp_pm').value === 'Cash';
-  var f = isCash ? 0 : pd * 0.04;
-  var ch = pd + f;
-  var b = Math.max(0, wt - pd);
-  document.getElementById('out3').innerHTML =
-    'Price + 8% Tax: <b>$' + wt.toFixed(2) + '</b> | Min 50% Deposit: <b>$' + m.toFixed(2) +
-    '</b> | Charged Today (w/ Fee): <b>$' + ch.toFixed(2) + '</b> | Balance: <b>$' + b.toFixed(2) + '</b>';
-}
+document.getElementById('ap_s').addEventListener('input', calcAll);
+document.getElementById('ap_pm').addEventListener('change', calcAll);
+
+document.getElementById('dp_s').addEventListener('input', function() {
+  var s3 = cleanNum(this.value);
+  document.getElementById('dp_pd').value = s3 > 0 ? (s3 * 1.08 * 0.5).toFixed(2) : '';
+  calcAll();
+});
+document.getElementById('dp_pd').addEventListener('input', calcAll);
+document.getElementById('dp_pm').addEventListener('change', calcAll);
 
 function getR() { try { return JSON.parse(localStorage.getItem('gw_rec_v7') || '[]'); } catch(e) { return []; } }
 function addR(o) { var a = getR(); a.unshift(o); try { localStorage.setItem('gw_rec_v7', JSON.stringify(a)); } catch(e) {} showR(); }
@@ -439,6 +448,7 @@ function sub1() {
 }
 
 function sub2() {
+  calcAll();
   var n = document.getElementById('ap_n').value.trim(), e = document.getElementById('ap_e').value.trim(), v = document.getElementById('ap_v').value.trim(), s = cleanNum(document.getElementById('ap_s').value);
   if (!n || !e || !v || s <= 0) return alert('Fill all (*) fields');
   if (!document.getElementById('ap_c').checked) return alert('Check authorization box');
@@ -449,6 +459,7 @@ function sub2() {
 }
 
 function sub3() {
+  calcAll();
   var n = document.getElementById('dp_n').value.trim(), p = document.getElementById('dp_p').value.trim(), v = document.getElementById('dp_v').value.trim(), vin = document.getElementById('dp_vin').value.trim(), pt = document.getElementById('dp_pt').value.trim(), s = cleanNum(document.getElementById('dp_s').value), pd = cleanNum(document.getElementById('dp_pd').value);
   if (!n || !p || !v || !vin || !pt || s <= 0) return alert('Fill all (*) fields');
   if (pd < (s * 1.08 * 0.5) - 0.01) return alert('Min 50% deposit required');
