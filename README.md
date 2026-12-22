@@ -226,8 +226,10 @@
 
 <div id="pArea"></div>
 
-<script>
-var GOOGLE_MAPS_URL = "https://www.google.com/maps/search/?api=1&query=Get+way+auto+car+service+and+tire+LLC+1541+Walcutt+Rd+Columbus+OH+43228";
+
+   <script>
+var GOOGLE_MAPS_URL = ["https:/", "https://google.com", "maps", "search", "?api=1&query=Get+way+auto+car+service+and+tire+LLC+1541+Walcutt+Rd+Columbus+OH+43228"].join("/");
+var SHOP_EMAIL = "getwayautosale2026@gmail.com";
 var pads = {}, ok = {1:false, 2:false, 3:false}, ar = false;
 
 function cleanNum(val) {
@@ -240,7 +242,9 @@ function cleanNum(val) {
 }
 
 function initP(n) {
-  var c = document.getElementById('pad' + n), x = c.getContext('2d'), d = false;
+  var c = document.getElementById('pad' + n);
+  if (!c) return;
+  var x = c.getContext('2d'), d = false;
   x.lineWidth = 3; x.lineCap = 'round'; x.strokeStyle = '#000';
   pads[n] = {c: c, x: x};
   function xy(e) {
@@ -295,15 +299,13 @@ function uploadLogo(e) {
 
 function applyLogo(dataUrl) {
   var img = document.getElementById('logoImg');
-  if (dataUrl) {
-    img.src = dataUrl;
-    img.style.display = 'block';
-  }
+  if (dataUrl && img) { img.src = dataUrl; img.style.display = 'block'; }
 }
 
 function changeColor(hex) {
   document.documentElement.style.setProperty('--theme-color', hex);
-  document.getElementById('colorPicker').value = hex;
+  var cp = document.getElementById('colorPicker');
+  if (cp) cp.value = hex;
   try { localStorage.setItem('gw_color', hex); } catch(err) {}
 }
 
@@ -353,35 +355,31 @@ function setLang(l) {
 }
 
 function calcAll() {
-  // Tab 2 Repair Approval
   var s2 = cleanNum(document.getElementById('ap_s').value);
   var t2 = s2 * 0.08;
   var wt2 = s2 + t2;
-  var isCash2 = document.getElementById('ap_pm').value === 'Cash';
-  var f2 = isCash2 ? 0 : wt2 * 0.04;
+  var f2 = (document.getElementById('ap_pm').value === 'Cash') ? 0 : wt2 * 0.04;
   var g2 = wt2 + f2;
   document.getElementById('out2').innerHTML =
     'Subtotal: <b>$' + s2.toFixed(2) + '</b> | Tax (8%): <b>$' + t2.toFixed(2) +
     '</b> | Total w/ Tax: <b>$' + wt2.toFixed(2) + '</b> | Fee (4%): <b>$' + f2.toFixed(2) +
     '</b> | Final Total: <b>$' + g2.toFixed(2) + '</b>';
 
-  // Tab 3 Parts Deposit
   var s3 = cleanNum(document.getElementById('dp_s').value);
   var wt3 = s3 * 1.08;
   var m3 = wt3 * 0.5;
   var pd3 = cleanNum(document.getElementById('dp_pd').value);
-  var isCash3 = document.getElementById('dp_pm').value === 'Cash';
-  var f3 = isCash3 ? 0 : pd3 * 0.04;
-  var ch3 = pd3 + f3;
   var b3 = Math.max(0, wt3 - pd3);
+  var f3 = (document.getElementById('dp_pm').value === 'Cash') ? 0 : pd3 * 0.04;
+  var ch3 = pd3 + f3;
   document.getElementById('out3').innerHTML =
     'Price + 8% Tax: <b>$' + wt3.toFixed(2) + '</b> | Min 50% Deposit: <b>$' + m3.toFixed(2) +
-    '</b> | Charged Today (w/ Fee): <b>$' + ch3.toFixed(2) + '</b> | Balance: <b>$' + b3.toFixed(2) + '</b>';
+    '</b> | <b>Remaining Balance: $' + b3.toFixed(2) + '</b> | Fee (4%): <b>$' + f3.toFixed(2) +
+    '</b> | <b>Charged Today: $' + ch3.toFixed(2) + '</b>';
 }
 
 document.getElementById('ap_s').addEventListener('input', calcAll);
 document.getElementById('ap_pm').addEventListener('change', calcAll);
-
 document.getElementById('dp_s').addEventListener('input', function() {
   var s3 = cleanNum(this.value);
   document.getElementById('dp_pd').value = s3 > 0 ? (s3 * 1.08 * 0.5).toFixed(2) : '';
@@ -407,87 +405,4 @@ function prt(i) {
   var themeColor = localStorage.getItem('gw_color') || '#1f4e78';
   var savedLogo = localStorage.getItem('gw_logo') || '';
   var logoHtml = savedLogo ? '<img src="' + savedLogo + '" style="max-height:65px; display:block; margin:0 auto 8px;">' : '';
-  var qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=" + encodeURIComponent(GOOGLE_MAPS_URL);
 
-  document.getElementById('pArea').innerHTML =
-    '<div style="border:2px solid ' + themeColor + '; padding:20px; max-width:700px; margin:0 auto; font-family:Arial,sans-serif; background:#fff; color:#000;">' +
-    logoHtml +
-    '<h2 style="margin:0; color:' + themeColor + '; text-align:center;">GETWAY AUTO CAR SERVICE & TIRE LLC</h2>' +
-    '<p style="text-align:center; margin:4px 0 12px; font-size:13px;">1541 Walcutt Rd, Columbus, OH 43228 | (614) 742-7037</p>' +
-    '<h3 style="background:' + themeColor + '; color:#fff; padding:6px; text-align:center;">' + r.t + ' RECEIPT</h3>' +
-    '<p><b>Date:</b> ' + r.tm + ' | <b>Customer:</b> ' + r.n + '</p>' +
-    '<p><b>Vehicle:</b> ' + r.v + '</p>' +
-    '<p><b>Details:</b> ' + r.i + '</p>' +
-    '<p style="font-size:11px; color:#334155; background:#f8fafc; padding:8px; border:1px solid #cbd5e1;">Agreed Terms: Diagnostic/Teardown $150/hr + 8% Tax. Cash = $0 fee; 4% fee on non-cash. Parts Order: 50% min deposit & 3 business days drop-off (20% restocking fee). Storage: $60/day after 1 business day. Labor Warranty: 30 days.</p>' +
-    '<div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:15px;">' +
-      '<div><p style="margin:0 0 5px;"><b>Customer Signature:</b></p><img src="' + r.s + '" style="border:1px solid #94a3b8; max-height:85px;"></div>' +
-      '<div style="text-align:center;"><img src="' + qrUrl + '" style="width:95px; height:95px; border:1px solid #ccc; padding:3px;"><br><small style="font-size:10px; font-weight:bold;">⭐ Rate Us on Google</small></div>' +
-    '</div></div>';
-
-  setTimeout(function() {
-    window.print();
-  }, 250);
-}
-
-function mail(sb, mg) {
-  fetch('https://formsubmit.co/ajax/getwayautosale2026@gmail.com', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ _subject: sb, message: mg })
-  }).catch(function(){});
-}
-
-function sub1() {
-  var n = document.getElementById('ci_n').value.trim(), p = document.getElementById('ci_p').value.trim(), v = document.getElementById('ci_v').value.trim(), no = document.getElementById('ci_no').value.trim();
-  if (!n || !p || !v || !no) return alert('Fill all (*) fields');
-  if (!document.getElementById('ci_c').checked) return alert('Check agreement box');
-  if (!ok[1]) return alert('Please sign');
-  var inf = 'Phone: ' + p + ' | VIN: ' + document.getElementById('ci_vin').value + ' | Ins: ' + document.getElementById('ci_ins').value + ' | Miles: ' + document.getElementById('ci_m').value + ' | Note: ' + no;
-  addR({t:'CHECK-IN', n:n, v:v, tm:new Date().toLocaleString(), i:inf, s:pads[1].c.toDataURL()});
-  mail('Check-In: ' + n, inf); clr(1); prt(0);
-}
-
-function sub2() {
-  calcAll();
-  var n = document.getElementById('ap_n').value.trim(), e = document.getElementById('ap_e').value.trim(), v = document.getElementById('ap_v').value.trim(), s = cleanNum(document.getElementById('ap_s').value);
-  if (!n || !e || !v || s <= 0) return alert('Fill all (*) fields');
-  if (!document.getElementById('ap_c').checked) return alert('Check authorization box');
-  if (!ok[2]) return alert('Please sign');
-  var inf = 'Est #: ' + e + ' | ' + document.getElementById('out2').innerText;
-  addR({t:'APPROVAL', n:n, v:v, tm:new Date().toLocaleString(), i:inf, s:pads[2].c.toDataURL()});
-  mail('APPROVED: ' + n, inf); clr(2); prt(0);
-}
-
-function sub3() {
-  calcAll();
-  var n = document.getElementById('dp_n').value.trim(), p = document.getElementById('dp_p').value.trim(), v = document.getElementById('dp_v').value.trim(), vin = document.getElementById('dp_vin').value.trim(), pt = document.getElementById('dp_pt').value.trim(), s = cleanNum(document.getElementById('dp_s').value), pd = cleanNum(document.getElementById('dp_pd').value);
-  if (!n || !p || !v || !vin || !pt || s <= 0) return alert('Fill all (*) fields');
-  if (pd < (s * 1.08 * 0.5) - 0.01) return alert('Min 50% deposit required');
-  if (!document.getElementById('dp_c').checked) return alert('Check agreement box');
-  if (!ok[3]) return alert('Please sign');
-  var inf = 'Phone: ' + p + ' | VIN: ' + vin + ' | Parts: ' + pt + ' | ' + document.getElementById('out3').innerText;
-  addR({t:'PARTS DEPOSIT', n:n, v:v, tm:new Date().toLocaleString(), i:inf, s:pads[3].c.toDataURL()});
-  mail('DEPOSIT: ' + n, inf); clr(3); prt(0);
-}
-
-function expCSV() {
-  var a = getR(); if (!a.length) return alert('No records');
-  var l = ['Type,Date,Name,Vehicle,Details'].concat(a.map(function(r) { return r.t + ',"' + r.tm + '","' + r.n + '","' + r.v + '","' + r.i.replace(/"/g, '""') + '"'; }));
-  var b = new Blob(['\uFEFF' + l.join('\n')], {type:'text/csv;charset=utf-8;'}), u = document.createElement('a');
-  u.href = URL.createObjectURL(b); u.download = 'GETWAY_Records.csv'; u.click();
-}
-
-function clrAll() {
-  if (confirm('Clear all records?')) { localStorage.removeItem('gw_rec_v7'); showR(); }
-}
-
-(function initSettings() {
-  var savedColor = localStorage.getItem('gw_color');
-  if (savedColor) changeColor(savedColor);
-  var savedLogo = localStorage.getItem('gw_logo');
-  if (savedLogo) applyLogo(savedLogo);
-  showR();
-})();
-</script>
-</body>
-</html>
