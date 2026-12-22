@@ -488,21 +488,26 @@ function clrAll() {
   if (savedLogo) applyLogo(savedLogo);
   showR();
 })();
-function smartVinHelper(vinId, vehId) {
+</function bindVin(vinId, vehId) {
   var el = document.getElementById(vinId);
   if (!el) return;
-  var years = {A:'2010',B:'2011',C:'2012',D:'2013',E:'2014',F:'2015',G:'2016',H:'2017',J:'2018',K:'2019',L:'2020',M:'2021',N:'2022',P:'2023',R:'2024',S:'2025',T:'2026'};
-  el.oninput = function() {
+  el.addEventListener('input', function() {
     var v = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
     this.value = v;
-    if (v.length === 17 && years[v[9]]) {
-      var vehBox = document.getElementById(vehId);
-      if (vehBox && !vehBox.value) vehBox.value = years[v[9]] + ' ';
+    if (v.length === 17) {
+      var u = ['https:/', 'vpic.nhtsa.dot.gov', 'api', 'vehicles', 'decodevinvalues', v + '?format=json'].join('/');
+      fetch(u).then(function(r){ return r.json(); }).then(function(d){
+        if (d.Results && d.Results[0]) {
+          var x = d.Results[0];
+          var car = [x.ModelYear, x.Make, x.Model].filter(Boolean).join(' ');
+          if (car) document.getElementById(vehId).value = car;
+        }
+      }).catch(function(){});
     }
-  };
+  });
 }
-smartVinHelper('ci_vin', 'ci_v');
-smartVinHelper('dp_vin', 'dp_v');
-</script>
+bindVin('ci_vin', 'ci_v');
+bindVin('dp_vin', 'dp_v');
+>
 </body>
 </html>
