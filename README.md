@@ -488,6 +488,26 @@ function clrAll() {
   if (savedLogo) applyLogo(savedLogo);
   showR();
 })();
-</script>
+</script>function autoDecodeVIN(vinId, vehId) {
+  var el = document.getElementById(vinId);
+  if (!el) return;
+  el.addEventListener('input', function() {
+    var v = this.value.trim().toUpperCase();
+    if (v.length === 17) {
+      fetch('https://dot.gov' + v + '?format=json')
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          if (d.Results && d.Results[0]) {
+            var r = d.Results[0];
+            var car = [r.ModelYear, r.Make, r.Model].filter(Boolean).join(' ');
+            if (car) document.getElementById(vehId).value = car;
+          }
+        }).catch(function(){});
+    }
+  });
+}
+autoDecodeVIN('ci_vin', 'ci_v');
+autoDecodeVIN('dp_vin', 'dp_v');
+
 </body>
 </html>
