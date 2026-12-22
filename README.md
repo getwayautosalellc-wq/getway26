@@ -427,15 +427,15 @@ function prt(i) {
   setTimeout(function() {
     window.print();
   }, 250);
-}
-
 function mail(sb, mg) {
-  fetch('https://formsubmit.co/ajax/getway.service@gmail.com', {
+  var ep = ['https:/', 'formsubmit.co', 'ajax', 'getwayautosale2026@gmail.com'].join('/');
+  fetch(ep, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ _subject: sb, message: mg })
   }).catch(function(){});
 }
+
 
 function sub1() {
   var n = document.getElementById('ci_n').value.trim(), p = document.getElementById('ci_p').value.trim(), v = document.getElementById('ci_v').value.trim(), no = document.getElementById('ci_no').value.trim();
