@@ -70,36 +70,3 @@
   <button type="button" class="tbtn" id="tb2" onclick="showTab(2)">2. Repair Approval</button>
   <button type="button" class="tbtn" id="tb3" onclick="showTab(3)">3. Parts Deposit (50%)</button>
 </div>
-<div class="wrap">
-  <div id="tab1" class="card active">
-    <h3 id="h1">Customer & Vehicle Check-In</h3>
-    <div class="row"><div class="col"><label id="ln1">Customer Name *</label><input id="ci_n"></div><div class="col"><label id="lp1">Phone Number *</label><input type="tel" id="ci_p"></div></div>
-    <div class="row">
-      <div class="col"><label id="lvin1">VIN (17 Characters)</label><div class="vin-group"><input id="ci_vin" maxlength="17" oninput="decodeVIN(this.value,'ci_v')"><button type="button" class="btn-scan" onclick="openScanner('ci_vin','ci_v')">📷 Scan VIN</button></div></div>
-      <div class="col"><label id="lv1">Vehicle (Year, Make, Model) *</label><input id="ci_v"></div>
-    </div>
-    <div class="row"><div class="col"><label id="li1">Insurance & Claim #</label><input id="ci_ins"></div><div class="col"><label id="lm1">Mileage / Plate #</label><input id="ci_m"></div></div>
-    <div class="row"><div class="col"><label id="lno1">Problem Description & Pre-Existing Condition *</label><textarea id="ci_no" rows="2"></textarea></div></div>
-    <div class="pol"><strong id="ph1">Shop Policies (Ohio Law):</strong>
-      <ul id="pu1"><li>Diagnostic/Teardown: <b>$150.00/hr</b> + 8% Tax (credited if repair is approved).</li><li>Payment: <b>Cash = $0 fee</b>; <b>4% fee</b> applies to ALL non-cash payments.</li><li>Storage/Parking: <b>$60.00/day</b> after <b>1 business day (24 hrs)</b>. Warranty: <b>30-day</b> labor.</li></ul>
-      <label class="chk"><input type="checkbox" id="ci_c"> <span id="ct1">I agree to all Shop Policies above and authorize diagnostic/test drives.</span></label>
-    </div>
-    <label id="sl1">Customer Signature *</label>
-    <div class="swrap"><canvas id="pad1" width="600" height="150"></canvas><div class="sbar"><span id="st1">Sign inside box</span><button type="button" class="bclr" onclick="clr(1)">Clear / مسح</button></div></div>
-    <button type="button" class="bsub" id="bs1" onclick="sub1()">Submit Check-In & Print</button>
-  </div>
-  <div id="tab2" class="card">
-    <h3 id="h2">Repair Estimate Authorization</h3>
-    <div class="row"><div class="col"><label id="ln2">Customer Name *</label><input id="ap_n"></div><div class="col"><label id="le2">Estimate / Invoice # *</label><input id="ap_e"></div></div>
-    <div class="row"><div class="col"><label id="lv2">Vehicle *</label><input id="ap_v"></div><div class="col"><label id="ls2">Subtotal Before Tax ($) *</label><input type="text" inputmode="decimal" id="ap_s" oninput="calcAll()" onkeyup="calcAll()"></div><div class="col"><label id="lpay2">Payment Method</label><select id="ap_pm" onchange="calcAll()"><option value="Cash">Cash ($0 Fee)</option><option value="Card">Card / Zelle / Check (+4% Fee)</option></select></div></div>
-    <div class="cbox" id="out2">Subtotal: $0.00 | Tax (8%): $0.00 | Total w/ Tax: $0.00 | Non-Cash Fee (4%): $0.00 | Final Total: $0.00</div>
-    <div class="pol"><strong id="ph2">Authorization Terms:</strong>
-      <ul id="pu2"><li>I authorize GETWAY AUTO CAR SERVICE to complete repairs above (Ohio 10% variance rule).</li><li>20% restocking fee on canceled special orders. <b>Cash = $0 fee; 4% fee</b> on non-cash. Storage: <b>$60/day</b> after <b>1 business day</b>. Warranty: <b>30 days</b>.</li></ul>
-      <label class="chk"><input type="checkbox" id="ap_c"> <span id="ct2">I authorize repairs and agree to terms above.</span></label>
-    </div>
-    <label id="sl2">Customer Signature *</label>
-    <div class="swrap"><canvas id="pad2" width="600" height="150"></canvas><div class="sbar"><span id="st2">Sign inside box</span><button type="button" class="bclr" onclick="clr(2)">Clear / مسح</button></div></div>
-    <button type="button" class="bsub bgreen" id="bs2" onclick="sub2()">Approve Repair & Print</button>
-  </div>
-  <div id="tab3" class="card">
-    <h3 id="h3">Parts Order & 50% Deposit (Vehicle Not Left)</h3>
