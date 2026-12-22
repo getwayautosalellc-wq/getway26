@@ -392,6 +392,28 @@ function getR() { try { return JSON.parse(localStorage.getItem('gw_rec_v7') || '
 function addR(o) { var a = getR(); a.unshift(o); try { localStorage.setItem('gw_rec_v7', JSON.stringify(a)); } catch(e) {} showR(); }
 
 function showR() {
+
+  function autoCar(vinId, vehId) {
+  var el = document.getElementById(vinId);
+  if (!el) return;
+  el.oninput = function() {
+    var v = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    this.value = v;
+    if (v.length === 17) {
+      var u = 'https://' + 'vpic.nhtsa.dot.gov' + '/api/vehicles/decodevinvalues/' + v + '?format=json';
+      fetch(u).then(function(r){ return r.json(); }).then(function(d){
+        if (d.Results && d.Results[0]) {
+          var x = d.Results[0];
+          var car = [x.ModelYear, x.Make, x.Model].filter(Boolean).join(' ');
+          if (car) document.getElementById(vehId).value = car;
+        }
+      }).catch(function(){});
+    }
+  };
+}
+autoCar('ci_vin', 'ci_v');
+autoCar('dp_vin', 'dp_v');
+
   var a = getR(), el = document.getElementById('llist');
   if (!a.length) { el.innerHTML = '<p style="color:#64748b; margin:0;">No records yet.</p>'; return; }
   el.innerHTML = a.map(function(r, i) {
