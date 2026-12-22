@@ -37,6 +37,12 @@
   input, textarea, select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 0.96rem; background: #f8fafc; }
   input:focus, textarea:focus, select:focus { outline: none; border-color: var(--theme-color); background: #fff; }
 
+  .vin-group { display: flex; gap: 6px; align-items: stretch; }
+  .vin-group input { flex: 1; text-transform: uppercase; font-family: monospace; letter-spacing: 0.5px; }
+  .btn-scan { background: var(--theme-color); color: #fff; border: none; border-radius: 7px; padding: 0 12px; font-weight: bold; cursor: pointer; font-size: 0.84rem; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .btn-scan:hover { opacity: 0.9; }
+  .vin-status { display: block; font-size: 0.78rem; margin-top: 3px; min-height: 16px; color: #0369a1; font-weight: 600; }
+
   .calc-box { background: #eff6ff; border: 2px solid #93c5fd; padding: 12px 14px; border-radius: 8px; margin: 12px 0; font-size: 0.96rem; color: #1e3a8a; line-height: 1.65; }
   .policy { background: #fffbeb; border: 1px solid #fcd34d; padding: 12px 15px; border-radius: 8px; margin: 14px 0; font-size: 0.85rem; line-height: 1.55; color: #451a03; }
   .policy strong.p-title { display: block; margin-bottom: 5px; font-size: 0.9rem; color: #92400e; }
@@ -57,14 +63,27 @@
 
   .log-box { background: #fff; padding: 18px; border-radius: 12px; margin-top: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
   .log-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 9px; flex-wrap: wrap; gap: 8px; }
-  .log-item { background: #f8fafc; border: 1px solid #e2e8f0; border-inline-start: 4px solid var(--theme-color); padding: 11px; border-radius: 8px; margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.86rem; }
+  .litem { background: #f8fafc; border: 1px solid #e2e8f0; border-inline-start: 4px solid var(--theme-color); padding: 11px; border-radius: 8px; margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.86rem; }
+  .bsm { padding: 6px 13px; border: none; border-radius: 5px; color: #fff; font-weight: bold; cursor: pointer; font-size: 0.8rem; }
   .btn-sm { padding: 6px 13px; border: none; border-radius: 5px; color: #fff; font-weight: bold; cursor: pointer; font-size: 0.8rem; }
 
-  #printArea { display: none; }
+  /* VIN Scanner Modal */
+  #scanModal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.85); z-index: 9999; align-items: center; justify-content: center; padding: 15px; }
+  #scanModal.open { display: flex; }
+  .scan-box { background: #fff; border-radius: 12px; max-width: 480px; width: 100%; padding: 16px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+  .scan-box h4 { margin: 0 0 10px; color: var(--theme-color); font-size: 1.05rem; }
+  .video-wrap { position: relative; width: 100%; background: #000; border-radius: 8px; overflow: hidden; aspect-ratio: 4/3; }
+  #scanVideo { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .scan-guide { position: absolute; left: 8%; right: 8%; top: 38%; height: 24%; border: 2px solid #22c55e; border-radius: 6px; box-shadow: 0 0 0 9999px rgba(0,0,0,0.45); pointer-events: none; }
+  #scanMsg { font-size: 0.84rem; color: #334155; margin: 10px 0; min-height: 20px; }
+  .scan-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .btn-close-scan { background: #dc2626; color: #fff; border: none; padding: 9px 18px; border-radius: 7px; font-weight: bold; cursor: pointer; }
+
+  #pArea { display: none; }
   @media print {
     body { background: #fff !important; }
-    header, .tabs, .container { display: none !important; }
-    #printArea { display: block !important; width: 100%; padding: 10px; background: #fff !important; color: #000 !important; }
+    header, .tabs, .container, #scanModal { display: none !important; }
+    #pArea { display: block !important; width: 100%; padding: 10px; background: #fff !important; color: #000 !important; }
     * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
   }
 </style>
@@ -105,7 +124,14 @@
     </div>
     <div class="row">
       <div class="col"><label id="lv1">Vehicle (Year, Make, Model) *</label><input type="text" id="ci_v"></div>
-      <div class="col"><label id="lvin1">VIN (17 Characters)</label><input type="text" id="ci_vin" maxlength="17"></div>
+      <div class="col">
+        <label id="lvin1">VIN (17 Characters)</label>
+        <div class="vin-group">
+          <input type="text" id="ci_vin" maxlength="17" placeholder="Enter or Scan 17-char VIN">
+          <button type="button" class="btn-scan" id="scb1" onclick="startVinScan('ci')">📷 Scan</button>
+        </div>
+        <small class="vin-status" id="ci_vin_st"></small>
+      </div>
     </div>
     <div class="row">
       <div class="col"><label id="li1">Insurance & Claim #</label><input type="text" id="ci_ins"></div>
@@ -177,7 +203,14 @@
     </div>
     <div class="row">
       <div class="col"><label id="lv3">Vehicle *</label><input type="text" id="dp_v"></div>
-      <div class="col"><label id="lvin3">VIN (17 Characters) *</label><input type="text" id="dp_vin" maxlength="17"></div>
+      <div class="col">
+        <label id="lvin3">VIN (17 Characters) *</label>
+        <div class="vin-group">
+          <input type="text" id="dp_vin" maxlength="17" placeholder="Enter or Scan 17-char VIN">
+          <button type="button" class="btn-scan" id="scb3" onclick="startVinScan('dp')">📷 Scan</button>
+        </div>
+        <small class="vin-status" id="dp_vin_st"></small>
+      </div>
     </div>
     <div class="row">
       <div class="col"><label id="lpt3">Ordered Parts *</label><input type="text" id="dp_pt"></div>
@@ -193,7 +226,7 @@
         </select>
       </div>
     </div>
-    <div class="calc-box" id="out3">Price + 8% Tax: <b>$0.00</b> | Min 50% Deposit: <b>$0.00</b> | Charged Today: <b>$0.00</b> | Balance: <b>$0.00</b></div>
+    <div class="calc-box" id="out3">Price + 8% Tax: <b>$0.00</b> | Min 50% Deposit: <b>$0.00</b> | Balance: <b>$0.00</b> | Charged Today: <b>$0.00</b></div>
     <div class="policy">
       <strong class="p-title" id="ph3">Special Order & Deposit Terms:</strong>
       <ul id="pu3">
@@ -224,11 +257,27 @@
   </div>
 </div>
 
+<!-- VIN BARCODE SCANNER MODAL -->
+<div id="scanModal">
+  <div class="scan-box">
+    <h4 id="scanTitle">Scan Vehicle VIN Barcode</h4>
+    <div class="video-wrap">
+      <video id="scanVideo" playsinline autoplay muted></video>
+      <div class="scan-guide"></div>
+    </div>
+    <p id="scanMsg">Point camera at the VIN barcode on door jamb or windshield...</p>
+    <div class="scan-actions">
+      <button type="button" class="btn-close-scan" onclick="stopVinScan()">Close / إغلاق</button>
+    </div>
+  </div>
+</div>
+
 <div id="pArea"></div>
 
 <script>
 var GOOGLE_MAPS_URL = "https://www.google.com/maps/search/?api=1&query=Get+way+auto+car+service+and+tire+LLC+1541+Walcutt+Rd+Columbus+OH+43228";
 var pads = {}, ok = {1:false, 2:false, 3:false}, ar = false;
+var scanStream = null, scanTimer = null, scanTarget = 'ci';
 
 function cleanNum(val) {
   if (!val) return 0;
@@ -237,6 +286,114 @@ function cleanNum(val) {
   s = s.replace(/[٠-٩۰-۹]/g, function(m) { return map[m]; });
   s = s.replace(/[^0-9.]/g, '');
   return parseFloat(s) || 0;
+}
+
+/* VIN DECODER (NHTSA FREE API) */
+function cleanVinText(raw) {
+  if (!raw) return '';
+  var s = String(raw).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (s.length === 18 && s.charAt(0) === 'I') s = s.substring(1);
+  return s.substring(0, 17);
+}
+
+function decodeVin(prefix) {
+  var vinInput = document.getElementById(prefix + '_vin');
+  var vehInput = document.getElementById(prefix + '_v');
+  var stEl = document.getElementById(prefix + '_vin_st');
+  var vin = cleanVinText(vinInput.value);
+  vinInput.value = vin;
+
+  if (vin.length < 17) {
+    stEl.innerText = vin.length > 0 ? (vin.length + '/17') : '';
+    return;
+  }
+
+  stEl.style.color = '#0369a1';
+  stEl.innerText = ar ? 'جاري جلب بيانات السيارة...' : 'Decoding VIN...';
+
+  fetch('https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/' + vin + '?format=json')
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+      if (data && data.Results && data.Results[0]) {
+        var r = data.Results[0];
+        var yr = r.ModelYear || '';
+        var mk = r.Make || '';
+        var md = r.Model || '';
+        var trim = r.Trim || '';
+        var info = [yr, mk, md, trim].filter(Boolean).join(' ').trim();
+        if (info) {
+          vehInput.value = info;
+          stEl.style.color = '#15803d';
+          stEl.innerText = (ar ? '✓ تم التعرف: ' : '✓ Vehicle: ') + info;
+        } else {
+          stEl.style.color = '#b45309';
+          stEl.innerText = ar ? 'لم يتم العثور على تفاصيل، أدخل السيارة يدوياً' : 'VIN not found, enter vehicle manually';
+        }
+      }
+    })
+    .catch(function() {
+      stEl.style.color = '#b45309';
+      stEl.innerText = ar ? 'تعذر الاتصال لفك الشاصي' : 'Could not reach VIN decoder';
+    });
+}
+
+document.getElementById('ci_vin').addEventListener('input', function() { decodeVin('ci'); });
+document.getElementById('dp_vin').addEventListener('input', function() { decodeVin('dp'); });
+
+/* VIN CAMERA BARCODE SCANNER */
+function startVinScan(prefix) {
+  scanTarget = prefix;
+  var modal = document.getElementById('scanModal');
+  var video = document.getElementById('scanVideo');
+  var msg = document.getElementById('scanMsg');
+  document.getElementById('scanTitle').innerText = ar ? 'امسح باركود رقم الشاصي (VIN)' : 'Scan Vehicle VIN Barcode';
+  msg.innerText = ar ? 'وجّه الكاميرا نحو باركود الشاصي على الباب أو الزجاج...' : 'Point camera at VIN barcode on door jamb or windshield...';
+  modal.classList.add('open');
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    msg.innerText = ar ? 'المتصفح لا يدعم الكاميرا هنا (يجب فتح الصفحة عبر رابط HTTPS).' : 'Camera requires HTTPS link or supported mobile browser.';
+    return;
+  }
+
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
+    .then(function(stream) {
+      scanStream = stream;
+      video.srcObject = stream;
+      video.play();
+
+      if ('BarcodeDetector' in window) {
+        var detector = new BarcodeDetector({ formats: ['code_39', 'code_128', 'data_matrix', 'qr_code', 'pdf417'] });
+        scanTimer = setInterval(function() {
+          if (video.readyState === video.HAVE_ENOUGH_DATA) {
+            detector.detect(video).then(function(codes) {
+              for (var i = 0; i < codes.length; i++) {
+                var val = cleanVinText(codes[i].rawValue);
+                if (val.length === 17) {
+                  document.getElementById(scanTarget + '_vin').value = val;
+                  stopVinScan();
+                  decodeVin(scanTarget);
+                  return;
+                }
+              }
+            }).catch(function(){});
+          }
+        }, 350);
+      } else {
+        msg.innerText = ar ? 'متصفحك لا يدعم قراءة الباركود التلقائية؛ يرجى كتابة الـ VIN أو استخدام Chrome على أندرويد.' : 'Auto barcode reading not supported in this browser; please type VIN or use Chrome.';
+      }
+    })
+    .catch(function() {
+      msg.innerText = ar ? 'تعذر فتح الكاميرا. تأكد من إعطاء إذن الكاميرا وفتح الصفحة عبر HTTPS.' : 'Camera access denied or unavailable (HTTPS required).';
+    });
+}
+
+function stopVinScan() {
+  if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
+  if (scanStream) {
+    scanStream.getTracks().forEach(function(t) { t.stop(); });
+    scanStream = null;
+  }
+  document.getElementById('scanModal').classList.remove('open');
 }
 
 function initP(n) {
@@ -320,6 +477,7 @@ function setLang(l) {
   document.getElementById('lp1').innerText = ar ? 'رقم الهاتف *' : 'Phone Number *';
   document.getElementById('lv1').innerText = ar ? 'نوع وموديل السيارة *' : 'Vehicle (Year, Make, Model) *';
   document.getElementById('lvin1').innerText = ar ? 'رقم الشاصي (VIN)' : 'VIN (17 Characters)';
+  document.getElementById('scb1').innerText = ar ? '📷 مسح' : '📷 Scan';
   document.getElementById('li1').innerText = ar ? 'شركة التأمين ورقم المطالبة' : 'Insurance & Claim #';
   document.getElementById('lm1').innerText = ar ? 'عداد المسافات / رقم اللوحة' : 'Mileage / License Plate #';
   document.getElementById('lno1').innerText = ar ? 'وصف العطل وحالة السيارة *' : 'Problem Description & Condition *';
@@ -342,6 +500,7 @@ function setLang(l) {
   document.getElementById('lp3').innerText = ar ? 'رقم الهاتف *' : 'Phone Number *';
   document.getElementById('lv3').innerText = ar ? 'السيارة *' : 'Vehicle *';
   document.getElementById('lvin3').innerText = ar ? 'رقم الشاصي (VIN) *' : 'VIN (17 Characters) *';
+  document.getElementById('scb3').innerText = ar ? '📷 مسح' : '📷 Scan';
   document.getElementById('lpt3').innerText = ar ? 'القطع المطلوبة *' : 'Ordered Parts *';
   document.getElementById('ls3').innerText = ar ? 'سعر القطع قبل الضريبة ($) *' : 'Parts Price Before Tax ($) *';
   document.getElementById('lpd3').innerText = ar ? 'الديبوزت المدفوع (50% شامل الضريبة) *' : 'Deposit Paid (Min 50% w/ Tax) ($) *';
@@ -376,7 +535,7 @@ function calcAll() {
   var b3 = Math.max(0, wt3 - pd3);
   document.getElementById('out3').innerHTML =
     'Price + 8% Tax: <b>$' + wt3.toFixed(2) + '</b> | Min 50% Deposit: <b>$' + m3.toFixed(2) +
-    '</b> | Charged Today (w/ Fee): <b>$' + ch3.toFixed(2) + '</b> | Balance: <b>$' + b3.toFixed(2) + '</b>';
+    '</b> | Balance: <b>$' + b3.toFixed(2) + '</b> | Charged Today (w/ Fee): <b>$' + ch3.toFixed(2) + '</b>';
 }
 
 document.getElementById('ap_s').addEventListener('input', calcAll);
@@ -430,7 +589,7 @@ function prt(i) {
 }
 
 function mail(sb, mg) {
-  fetch('https://formsubmit.co/ajax/getwayautosale2026@gmail.com', {
+  fetch('https://formsubmit.co/ajax/getway.service@gmail.com', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ _subject: sb, message: mg })
