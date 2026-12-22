@@ -430,7 +430,7 @@ function prt(i) {
 }
 
 function mail(sb, mg) {
-  fetch('https://formsubmit.co/ajax/getwayautosale2026@gmail.com', {
+  fetch('https://formsubmit.co/ajax/getway.service@gmail.com', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ _subject: sb, message: mg })
@@ -488,4 +488,6 @@ function clrAll() {
   if (savedLogo) applyLogo(savedLogo);
   showR();
 })();
-
+</script>
+</body>
+</html>
