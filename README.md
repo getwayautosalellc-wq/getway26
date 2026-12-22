@@ -488,7 +488,7 @@ function clrAll() {
   if (savedLogo) applyLogo(savedLogo);
   showR();
 })();
-</scriptfunction autoDecodeVIN(vinId, vehId) {
+function autoDecodeVIN(vinId, vehId) {
   var el = document.getElementById(vinId);
   if (!el) return;
   el.addEventListener('input', function() {
